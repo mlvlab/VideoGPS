@@ -586,39 +586,56 @@ body.lb-locked{overflow:hidden;}
   html.js .hero-route .pop{opacity:1;}
 }
   
-/* ---- hero lockup: the VideoGPS satellite over the stacked maps (paper Fig. 2a) ---- */
-.hero-lockup{display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,40px);max-width:1120px;margin:0 auto 28px;}
-.hero-lockup .title{margin:0;text-align:left;max-width:700px;}
-.hero-lockup .title .rest{text-wrap:balance;}
-.hero-mark{position:relative;flex:none;width:clamp(230px,25vw,330px);aspect-ratio:300/280;}
-.hm-stack{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
-.hm-sat{position:absolute;left:50%;top:0;width:56%;height:auto;margin-left:-28%;filter:drop-shadow(0 10px 14px rgba(15,23,42,.16));animation:hm-bob 6s ease-in-out infinite;}
-.hm-plane{stroke-width:1.2;stroke-linejoin:round;}
-.hm-world{fill:rgba(37,99,235,.10);stroke:var(--world-b);}
-.hm-rel{fill:rgba(224,82,106,.10);stroke:var(--relation-b);}
-.hm-local{fill:rgba(22,163,74,.10);stroke:var(--local-b);}
-.hm-line{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-.hm-line.hm-w{stroke:var(--world);}
-.hm-line.hm-r{stroke:var(--relation);stroke-dasharray:3 3;}
-.hm-line.hm-l{stroke:var(--local);opacity:.55;}
-.hm-node{stroke-width:1.6;}
-.hm-node.hm-w{fill:#fff;stroke:var(--world);}
-.hm-node.hm-r{fill:#fff;stroke:var(--relation);}
-.hm-node.hm-l{fill:#fff;stroke:var(--local);}
-.hm-link{fill:none;stroke:var(--faint);stroke-width:1;stroke-dasharray:1.5 3.5;stroke-linecap:round;}
-.hm-beam{fill:rgba(15,118,110,.07);animation:hm-pulse 6s ease-in-out infinite;}
-.hm-ray{stroke:var(--accent-m);stroke-width:1;stroke-dasharray:2 4;opacity:.55;}
-.hm-pin path{fill:var(--accent);}
-.hm-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:hm-draw 1.4s .3s cubic-bezier(.4,0,.2,1) forwards;}
-@keyframes hm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes hm-pulse{0%,100%{opacity:.55}50%{opacity:1}}
-@keyframes hm-draw{to{stroke-dashoffset:0}}
+/* ---- hero v3: colour wash, orbiting VideoGPS satellite (faint, clear of the title), stacked maps ---- */
+.hero{padding-bottom:0;background:linear-gradient(180deg,#ffffff 0%,#fbfdfd 60%,#f4f8f9 100%);}
+.hero::before{content:"";position:absolute;inset:-12% -8%;pointer-events:none;
+  background:
+    radial-gradient(40% 48% at 18% 10%,rgba(13,148,136,.15),transparent 72%),
+    radial-gradient(44% 50% at 86% 6%,rgba(37,99,235,.15),transparent 72%),
+    radial-gradient(36% 42% at 88% 92%,rgba(224,82,106,.13),transparent 70%),
+    radial-gradient(34% 40% at 6% 96%,rgba(217,119,6,.13),transparent 70%);
+  animation:hv-wash 22s ease-in-out infinite alternate;}
+.hero-contours{display:none;}
+.hero-orbits{position:absolute;top:0;right:max(0px,calc(50% - 860px));width:clamp(680px,100vw,1440px);height:auto;aspect-ratio:1440/800;pointer-events:none;overflow:visible;}
+.hv-sat{opacity:.30;animation:hv-bob 7s ease-in-out infinite;}
+.hv-sig{opacity:0;animation:hv-sig 3.6s ease-out infinite;}
+.hv-sig.s2{animation-delay:.35s;}
+.hv-sig.s3{animation-delay:.7s;}
+.title .brand b{background:linear-gradient(100deg,#0f766e 8%,#0e8f84 42%,#2563eb 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+.hero-stage{width:100%;max-width:1040px;margin:34px auto 0;}
+.hero-stage-in{position:relative;width:100%;height:0;padding-bottom:29.42%;}
+.hero-stage .hero-route{position:absolute;top:0;left:0;width:100%;max-width:none;height:auto;margin:0;}
+.hero-planes{position:absolute;left:-25%;top:14.38%;width:150%;max-width:none;height:88.24%;overflow:visible;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 15%,#000 85%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 15%,#000 85%,transparent 100%);}
+.hp polygon{stroke-width:1.3;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
+.hp-grid path{fill:none;stroke-width:1;vector-effect:non-scaling-stroke;opacity:.16;}
+.hp-world polygon{fill:rgba(37,99,235,.09);stroke:rgba(37,99,235,.38);}
+.hp-world .hp-grid path{stroke:var(--world);}
+.hp-rel polygon{fill:rgba(224,82,106,.09);stroke:rgba(224,82,106,.38);}
+.hp-rel .hp-grid path{stroke:var(--relation);}
+.hp-local polygon{fill:rgba(22,163,74,.09);stroke:rgba(22,163,74,.38);}
+.hp-local .hp-grid path{stroke:var(--local);}
+.hp-rn{fill:#fff;stroke:var(--relation);stroke-width:1.5;vector-effect:non-scaling-stroke;}
+.hp-ln{fill:#fff;stroke:var(--local);stroke-width:1.4;vector-effect:non-scaling-stroke;}
+.hp-rl{fill:none;stroke:var(--relation);stroke-width:1.6;stroke-dasharray:4 5;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.8;animation:hv-dash 2.4s linear infinite;}
+.hp-ll{fill:none;stroke:var(--local);stroke-width:1.3;vector-effect:non-scaling-stroke;opacity:.5;}
+.hp-link{fill:none;stroke:var(--faint);stroke-width:1.1;stroke-dasharray:2 4;stroke-linecap:round;vector-effect:non-scaling-stroke;}
+@keyframes hv-wash{0%{transform:translate3d(-1.5%,-1%,0) scale(1)}100%{transform:translate3d(1.5%,1.5%,0) scale(1.06)}}
+@keyframes hv-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes hv-sig{0%{opacity:0}18%{opacity:.55}60%,100%{opacity:0}}
+@keyframes hv-dash{to{stroke-dashoffset:-18}}
 @media (max-width:860px){
-  .hero-lockup{flex-direction:column;gap:6px;margin-bottom:22px;}
-  .hero-lockup .title{text-align:center;}
-  .hero-mark{width:240px;}
+  .hero-orbits{top:-14px;right:-34px;}
+  .hv-sat{opacity:.26;}
+  .hero-stage{margin-top:26px;}
+  .hero-planes{display:none;}
+  .hero-stage-in{height:auto;padding-bottom:0;}
+  .hero-stage .hero-route{position:static;}
 }
-@media (prefers-reduced-motion:reduce){.hm-sat,.hm-beam{animation:none;}.hm-draw{animation:none;stroke-dashoffset:0;}}
+@media (prefers-reduced-motion:reduce){
+  .hero::before,.hv-sat,.hv-sig,.hp-rl{animation:none;}
+  .hv-mv{display:none;}
+}
 </style>
 </head>
 <body>
@@ -659,54 +676,33 @@ body.lb-locked{overflow:hidden;}
         <path d="M-50 0a50 34 0 1 0 100 0a50 34 0 1 0-100 0z"/><path d="M-100 -4a100 66 0 1 0 200 0a100 66 0 1 0-200 0z"/><path d="M-158 -10a158 102 0 1 0 316 0a158 102 0 1 0-316 0z"/><path d="M-222 -18a222 142 0 1 0 444 0a222 142 0 1 0-444 0z"/><path d="M-292 -28a292 186 0 1 0 584 0a292 186 0 1 0-584 0z"/>
       </g>
     </svg>
+    <!-- hero-v3 -->
+    <svg class="hero-orbits" viewBox="0 0 1440 800" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="hv-og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e8f84"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+        <radialGradient id="hv-halo"><stop offset="0" stop-color="#0e8f84" stop-opacity=".20"/><stop offset=".55" stop-color="#2563eb" stop-opacity=".07"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="1235.0" cy="150.0" r="250" fill="url(#hv-halo)"/>
+      <g transform="translate(1235.0 150.0) rotate(-18)" fill="none" stroke="url(#hv-og)">
+        <ellipse rx="215" ry="88" opacity=".42" stroke-width="1.2"/>
+        <ellipse rx="335" ry="140" opacity=".30" stroke-width="1.2" stroke-dasharray="2 8" stroke-linecap="round"/>
+        <ellipse rx="475" ry="202" opacity=".18" stroke-width="1"/>
+        <circle class="hv-mv" r="4.5" fill="#0e8f84" stroke="none" opacity=".75"><animateMotion dur="18s" repeatCount="indefinite" path="M-335 0a335 140 0 1 0 670 0a335 140 0 1 0 -670 0"/></circle>
+        <circle class="hv-mv" r="3.2" fill="#2563eb" stroke="none" opacity=".6"><animateMotion dur="27s" repeatCount="indefinite" path="M475 0a475 202 0 1 1 -950 0a475 202 0 1 1 950 0"/></circle>
+        <circle class="hv-mv" r="2.6" fill="#e0526a" stroke="none" opacity=".6"><animateMotion dur="12s" repeatCount="indefinite" path="M215 0a215 88 0 1 1 -430 0a215 88 0 1 1 430 0"/></circle>
+      </g>
+      <g transform="translate(1229.0 260.1545893719807) rotate(8)" fill="none" stroke="#0e8f84" stroke-width="1.6" stroke-linecap="round">
+        <path class="hv-sig s1" d="M-15 8a20 20 0 0 0 30 0"/><path class="hv-sig s2" d="M-29 20a38 38 0 0 0 58 0"/><path class="hv-sig s3" d="M-44 33a58 58 0 0 0 88 0"/>
+      </g>
+      <image class="hv-sat" href="static/logos/videogps_satellite.png" x="1095.0" y="45.8" width="280" height="208.3"/>
+    </svg>
     <div class="wrap">
       <div class="kicker"><span class="dot" aria-hidden="true"></span>AAAI 2027</div>
 
-      <!-- hero-mark -->
-
-      <div class="hero-lockup">
-
-        <div class="hero-mark" aria-hidden="true">
-
-          <svg class="hm-stack" viewBox="0 0 300 280" role="presentation" focusable="false">
-
-            <path class="hm-beam" d="M150 116 L65.6 156.0 L232.1 156.0 Z"/>
-
-            <path class="hm-ray" d="M150 116 L65.6 156.0"/><path class="hm-ray" d="M150 116 L232.1 156.0"/>
-
-            <polygon class="hm-plane hm-local" points="60,224 288,224 240,280 12,280"/>
-
-            <polyline class="hm-line hm-l" points="58.8,252.0 95.3,252.0 131.8,252.0 168.2,252.0 204.7,252.0 241.2,252.0"/>
-
-            <rect class="hm-node hm-l" x="52.8" y="247.5" width="12" height="9" rx="2"/><rect class="hm-node hm-l" x="89.3" y="247.5" width="12" height="9" rx="2"/><rect class="hm-node hm-l" x="125.8" y="247.5" width="12" height="9" rx="2"/><rect class="hm-node hm-l" x="162.2" y="247.5" width="12" height="9" rx="2"/><rect class="hm-node hm-l" x="198.7" y="247.5" width="12" height="9" rx="2"/><rect class="hm-node hm-l" x="235.2" y="247.5" width="12" height="9" rx="2"/>
-
-            <path class="hm-link" d="M58.8 252.0 V156.0"/><path class="hm-link" d="M241.2 252.0 V156.0"/>
-
-            <polygon class="hm-plane hm-rel" points="60,176 288,176 240,232 12,232"/>
-
-            <path class="hm-line hm-r" d="M72.5 204.0 Q126.1 184.0 179.6 204.0"/><path class="hm-line hm-r" d="M127.2 204.0 Q179.6 184.0 232.1 204.0"/>
-
-            <rect class="hm-node hm-r" x="63.5" y="198.5" width="18" height="11" rx="3"/><rect class="hm-node hm-r" x="118.2" y="198.5" width="18" height="11" rx="3"/><rect class="hm-node hm-r" x="170.6" y="198.5" width="18" height="11" rx="3"/><rect class="hm-node hm-r" x="223.1" y="198.5" width="18" height="11" rx="3"/>
-
-            <polygon class="hm-plane hm-world" points="60,128 288,128 240,184 12,184"/>
-
-            <polyline class="hm-line hm-w hm-draw" pathLength="1" points="65.6,156.0 121.0,152.6 169.9,159.4 232.1,156.0"/>
-
-            <circle class="hm-node hm-w" cx="65.6" cy="156.0" r="4.2"/><circle class="hm-node hm-w" cx="121.0" cy="152.6" r="4.2"/><circle class="hm-node hm-w" cx="169.9" cy="159.4" r="4.2"/><circle class="hm-node hm-w" cx="232.1" cy="156.0" r="4.2"/>
-
-            <g class="hm-pin" transform="translate(169.9 155.4)"><path d="M0 0s-7-8.2-7-13.6a7 7 0 0 1 14 0C7-8.2 0 0 0 0z"/><circle cx="0" cy="-13.6" r="2.4" fill="#fff"/></g>
-
-          </svg>
-
-          <img class="hm-sat" src="static/logos/videogps_satellite.png" width="414" height="308" alt="" decoding="async">
-
-        </div>
-        <h1 class="title">
-          <span class="brand">Video<b>GPS</b></span>
-          <span class="rest">Navigating an Agent-Readable Video Map for Long-Video QA</span>
-        </h1>
-
-      </div>
+      <h1 class="title">
+        <span class="brand">Video<b>GPS</b></span>
+        <span class="rest">Navigating an Agent-Readable Video Map for Long-Video QA</span>
+      </h1>
 
       <div class="authors">
         <a class="au" href="https://www.seohyunleee.com/" target="_blank" rel="noopener">Seohyun Lee<sup class="sup">1,&lowast;</sup></a>
@@ -733,31 +729,42 @@ body.lb-locked{overflow:hidden;}
         <a class="btn ghost" id="data-btn" role="link" aria-disabled="true" title="Navigable Video Maps and result files coming soon"><i class="fas fa-database" aria-hidden="true"></i> Maps &amp; Results <span class="soon">coming soon</span></a>
       </div>
 
-      <!-- map motif: a route that enters one episode and hops along the timeline -->
-      <svg class="hero-route" viewBox="0 -4 1040 152" aria-hidden="true">
-        <g>
-          <rect class="ep" x="0" y="84" width="90" height="30" rx="6"/><rect class="ep hit" x="95" y="84" width="130" height="30" rx="6"/><rect class="ep" x="230" y="84" width="80" height="30" rx="6"/><rect class="ep" x="315" y="84" width="150" height="30" rx="6"/><rect class="ep hit" x="470" y="84" width="110" height="30" rx="6"/><rect class="ep hit" x="585" y="84" width="70" height="30" rx="6"/><rect class="ep" x="660" y="84" width="160" height="30" rx="6"/><rect class="ep" x="825" y="84" width="120" height="30" rx="6"/><rect class="ep hit" x="950" y="84" width="90" height="30" rx="6"/>
-          <g class="elbl" text-anchor="middle"><text x="45" y="103">E1</text><text x="160" y="103">E2</text><text x="270" y="103">E3</text><text x="390" y="103">E4</text><text x="525" y="103">E5</text><text x="620" y="103">E6</text><text x="740" y="103">E7</text><text x="885" y="103">E8</text><text x="995" y="103">E9</text></g>
-        </g>
-        <path class="arc" pathLength="1" style="--t:.7s" d="M160 80 Q342.5 -22 525 80"/>
-        <path class="arc" pathLength="1" style="--t:1.7s" d="M525 80 Q572.5 36 620 80"/>
-        <path class="arc" pathLength="1" style="--t:2.5s" d="M620 80 Q807.5 -22 995 80"/>
-        <g class="lbl" text-anchor="middle">
-          <text class="pop" style="--t:.3s" x="160" y="46">anchor</text>
-          <text class="pop" style="--t:1.3s" x="342" y="20">target</text>
-          <text class="pop" style="--t:2.1s" x="572" y="48">temporal</text>
-          <text class="pop" style="--t:3.1s" x="807" y="20">relation</text>
-          <text class="pop" style="--t:3.9s" x="930" y="141" text-anchor="end">visual</text>
-        </g>
-        <g transform="translate(160 80)"><g class="pop" style="--t:.3s"><path class="pin" d="M0 0s-8-9.4-8-15.5a8 8 0 0 1 16 0C8-9.4 0 0 0 0z"/><circle cx="0" cy="-15.5" r="2.8" fill="#fff"/></g></g>
-        <circle class="dot pop" style="--t:1.5s" cx="525" cy="80" r="4"/>
-        <circle class="dot pop" style="--t:2.3s" cx="620" cy="80" r="4"/>
-        <g transform="translate(995 80)"><g class="pop" style="--t:3.3s"><path class="pin" d="M0 0s-8-9.4-8-15.5a8 8 0 0 1 16 0C8-9.4 0 0 0 0z"/><circle cx="0" cy="-15.5" r="2.8" fill="#fff"/></g></g>
-        <g class="pop" style="--t:3.7s">
-          <path class="tick" d="M995 114v10"/>
-          <rect class="ep" x="940" y="126" width="16" height="16" rx="3"/><rect class="ep" x="960" y="126" width="16" height="16" rx="3"/><rect class="frame" x="980" y="124" width="20" height="20" rx="3"/><rect class="ep" x="1004" y="126" width="16" height="16" rx="3"/><rect class="ep" x="1024" y="126" width="16" height="16" rx="3"/>
-        </g>
-      </svg>
+      <div class="hero-stage"><div class="hero-stage-in">
+        <svg class="hero-planes" viewBox="-260 40 1560 270" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <g class="hp hp-local"><polygon points="-140,232 1180,232 1300,296 -260,296"/><g class="hp-grid"><path d="M-57.5 232 L-162.5 296"/><path d="M25.0 232 L-65.0 296"/><path d="M107.5 232 L32.5 296"/><path d="M190.0 232 L130.0 296"/><path d="M272.5 232 L227.5 296"/><path d="M355.0 232 L325.0 296"/><path d="M437.5 232 L422.5 296"/><path d="M520.0 232 L520.0 296"/><path d="M602.5 232 L617.5 296"/><path d="M685.0 232 L715.0 296"/><path d="M767.5 232 L812.5 296"/><path d="M850.0 232 L910.0 296"/><path d="M932.5 232 L1007.5 296"/><path d="M1015.0 232 L1105.0 296"/><path d="M1097.5 232 L1202.5 296"/><path d="M-200.0 264.0 L1240.0 264.0"/></g></g>
+          <path class="hp-ll" d="M-80 264H1120"/><rect class="hp-ln" x="-88" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="-40" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="8" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="56" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="104" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="152" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="200" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="248" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="296" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="344" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="392" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="440" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="488" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="536" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="584" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="632" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="680" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="728" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="776" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="824" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="872" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="920" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="968" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="1016" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="1064" y="258" width="16" height="12" rx="3"/><rect class="hp-ln" x="1112" y="258" width="16" height="12" rx="3"/>
+          <g class="hp hp-rel"><polygon points="-90,150 1130,150 1250,216 -210,216"/><g class="hp-grid"><path d="M-13.8 150 L-118.8 216"/><path d="M62.5 150 L-27.5 216"/><path d="M138.8 150 L63.8 216"/><path d="M215.0 150 L155.0 216"/><path d="M291.2 150 L246.2 216"/><path d="M367.5 150 L337.5 216"/><path d="M443.8 150 L428.8 216"/><path d="M520.0 150 L520.0 216"/><path d="M596.2 150 L611.2 216"/><path d="M672.5 150 L702.5 216"/><path d="M748.8 150 L793.8 216"/><path d="M825.0 150 L885.0 216"/><path d="M901.2 150 L976.2 216"/><path d="M977.5 150 L1067.5 216"/><path d="M1053.8 150 L1158.8 216"/><path d="M-150.0 183.0 L1190.0 183.0"/></g></g>
+          <path class="hp-rl" d="M160 183Q390 148 620 183"/><path class="hp-rl" d="M525 183Q760 148 995 183"/><path class="hp-rl" d="M342 183Q574 218 807 183"/>
+          <rect class="hp-rn" x="143" y="175" width="34" height="16" rx="5"/><rect class="hp-rn" x="325" y="175" width="34" height="16" rx="5"/><rect class="hp-rn" x="508" y="175" width="34" height="16" rx="5"/><rect class="hp-rn" x="603" y="175" width="34" height="16" rx="5"/><rect class="hp-rn" x="790" y="175" width="34" height="16" rx="5"/><rect class="hp-rn" x="978" y="175" width="34" height="16" rx="5"/>
+          <g class="hp hp-world"><polygon points="-40,62 1080,62 1200,134 -160,134"/><g class="hp-grid"><path d="M30.0 62 L-75.0 134"/><path d="M100.0 62 L10.0 134"/><path d="M170.0 62 L95.0 134"/><path d="M240.0 62 L180.0 134"/><path d="M310.0 62 L265.0 134"/><path d="M380.0 62 L350.0 134"/><path d="M450.0 62 L435.0 134"/><path d="M520.0 62 L520.0 134"/><path d="M590.0 62 L605.0 134"/><path d="M660.0 62 L690.0 134"/><path d="M730.0 62 L775.0 134"/><path d="M800.0 62 L860.0 134"/><path d="M870.0 62 L945.0 134"/><path d="M940.0 62 L1030.0 134"/><path d="M1010.0 62 L1115.0 134"/><path d="M-100.0 98.0 L1140.0 98.0"/></g></g>
+          <path class="hp-link" d="M160 116V174"/><path class="hp-link" d="M160 192V257"/><path class="hp-link" d="M525 116V174"/><path class="hp-link" d="M525 192V257"/><path class="hp-link" d="M620 116V174"/><path class="hp-link" d="M620 192V257"/><path class="hp-link" d="M995 116V174"/><path class="hp-link" d="M995 192V257"/>
+        </svg>
+        <!-- map motif: a route that enters one episode and hops along the timeline -->
+        <svg class="hero-route" viewBox="0 -4 1040 152" aria-hidden="true">
+          <g>
+            <rect class="ep" x="0" y="84" width="90" height="30" rx="6"/><rect class="ep hit" x="95" y="84" width="130" height="30" rx="6"/><rect class="ep" x="230" y="84" width="80" height="30" rx="6"/><rect class="ep" x="315" y="84" width="150" height="30" rx="6"/><rect class="ep hit" x="470" y="84" width="110" height="30" rx="6"/><rect class="ep hit" x="585" y="84" width="70" height="30" rx="6"/><rect class="ep" x="660" y="84" width="160" height="30" rx="6"/><rect class="ep" x="825" y="84" width="120" height="30" rx="6"/><rect class="ep hit" x="950" y="84" width="90" height="30" rx="6"/>
+            <g class="elbl" text-anchor="middle"><text x="45" y="103">E1</text><text x="160" y="103">E2</text><text x="270" y="103">E3</text><text x="390" y="103">E4</text><text x="525" y="103">E5</text><text x="620" y="103">E6</text><text x="740" y="103">E7</text><text x="885" y="103">E8</text><text x="995" y="103">E9</text></g>
+          </g>
+          <path class="arc" pathLength="1" style="--t:.7s" d="M160 80 Q342.5 -22 525 80"/>
+          <path class="arc" pathLength="1" style="--t:1.7s" d="M525 80 Q572.5 36 620 80"/>
+          <path class="arc" pathLength="1" style="--t:2.5s" d="M620 80 Q807.5 -22 995 80"/>
+          <g class="lbl" text-anchor="middle">
+            <text class="pop" style="--t:.3s" x="160" y="46">anchor</text>
+            <text class="pop" style="--t:1.3s" x="342" y="20">target</text>
+            <text class="pop" style="--t:2.1s" x="572" y="48">temporal</text>
+            <text class="pop" style="--t:3.1s" x="807" y="20">relation</text>
+            <text class="pop" style="--t:3.9s" x="930" y="141" text-anchor="end">visual</text>
+          </g>
+          <g transform="translate(160 80)"><g class="pop" style="--t:.3s"><path class="pin" d="M0 0s-8-9.4-8-15.5a8 8 0 0 1 16 0C8-9.4 0 0 0 0z"/><circle cx="0" cy="-15.5" r="2.8" fill="#fff"/></g></g>
+          <circle class="dot pop" style="--t:1.5s" cx="525" cy="80" r="4"/>
+          <circle class="dot pop" style="--t:2.3s" cx="620" cy="80" r="4"/>
+          <g transform="translate(995 80)"><g class="pop" style="--t:3.3s"><path class="pin" d="M0 0s-8-9.4-8-15.5a8 8 0 0 1 16 0C8-9.4 0 0 0 0z"/><circle cx="0" cy="-15.5" r="2.8" fill="#fff"/></g></g>
+          <g class="pop" style="--t:3.7s">
+            <path class="tick" d="M995 114v10"/>
+            <rect class="ep" x="940" y="126" width="16" height="16" rx="3"/><rect class="ep" x="960" y="126" width="16" height="16" rx="3"/><rect class="frame" x="980" y="124" width="20" height="20" rx="3"/><rect class="ep" x="1004" y="126" width="16" height="16" rx="3"/><rect class="ep" x="1024" y="126" width="16" height="16" rx="3"/>
+          </g>
+        </svg>
+      </div></div>
     </div>
   </header>
 
