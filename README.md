@@ -24,13 +24,23 @@ Heera Kim<sup>3</sup> &nbsp;
 
 <br>
 
-<a href="https://mlv.kaist.ac.kr/VideoGPS/">
-  <img src="docs/static/figures/fig2_overview.png" width="95%" alt="Overview of VideoGPS: the Navigable Video Map (Local, World and Relation Maps) and the Anchor, Navigation and Visual-Inspection Agents">
+<a href="https://mlv.kaist.ac.kr/VideoGPS/#video">
+  <img src="docs/static/figures/teaser_preview.gif" width="85%" alt="Animated preview of the VideoGPS teaser video">
 </a>
+
+<p>
+  <a href="https://mlv.kaist.ac.kr/VideoGPS/#video"><strong>▶ Watch the teaser video (1:49)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://mlv.kaist.ac.kr/VideoGPS/#explorer">Explore a navigation</a>
+</p>
 
 </div>
 
 > **TL;DR** — **VideoGPS** formulates long-video question answering as **navigation over a Navigable Video Map** instead of repeated query-based retrieval. A bottom-up pass builds a **Local Map** (clips) and a **World Map** (episodes), and a top-down pass adds a **Relation Map** (semantic links between episodes). Three agents then operate on the map: an **Anchor Agent** selects where to begin, a **Navigation Agent** identifies the evidence that is still missing and moves toward it, and a **Visual-Inspection Agent** inspects the localized source frames when needed.
+
+<div align="center">
+  <img src="docs/static/figures/fig2_overview.png" width="95%" alt="Overview of VideoGPS: the Navigable Video Map (Local, World and Relation Maps) and the Anchor, Navigation and Visual-Inspection Agents">
+</div>
 
 ## News
 
