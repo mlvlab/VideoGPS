@@ -132,7 +132,9 @@ h1.title .rest{display:block;font-size:clamp(1.2rem,2.7vw,1.85rem);font-weight:6
 .hero-hud{position:absolute;left:0;right:0;bottom:14px;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 26px;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-l);pointer-events:none;}
 .hero-hud .legend{display:flex;gap:16px;flex-wrap:wrap;}
 .hero-hud .legend span{display:inline-flex;align-items:center;gap:7px;}
-.hero-hud .legend i{width:8px;height:8px;border-radius:2px;background:var(--c);box-shadow:0 0 10px var(--c);}
+.hero-hud .legend i{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);color:#050a17;font-style:normal;font-weight:700;letter-spacing:0;line-height:1;}
+.hero-hud .legend span{color:var(--c);}
+.hero-hud .legend span+span::before{content:"\2192";color:var(--muted-l);margin-right:9px;}
 .hero-hud .status{display:inline-flex;align-items:center;gap:9px;color:var(--accent-d);text-align:right;}
 .hero-hud .status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:hud-blink 1.6s ease-in-out infinite;}
 @keyframes hud-blink{0%,100%{opacity:1;}50%{opacity:.25;}}
@@ -156,11 +158,22 @@ h1.title .rest{display:block;font-size:clamp(1.2rem,2.7vw,1.85rem);font-weight:6
   .hero{padding-bottom:clamp(196px,40vw,340px);min-height:0;}
   .authors{font-size:.95rem;line-height:1.9;}
   .hero-hud{font-size:.58rem;padding:0 14px;bottom:10px;}
-  .hero-hud .legend{gap:10px;}
+  .hero-hud .legend{gap:9px;}
+  .hero-hud .legend span{gap:5px;}
+  .hero-hud .legend span+span::before{margin-right:4px;}
 }
+@media(max-width:720px){
+  .hero-hud{flex-direction:column-reverse;align-items:center;gap:6px;bottom:8px;}
+  .hero-hud .legend{flex-wrap:nowrap;white-space:nowrap;}
+}
+@media(max-width:400px){
+  .hero-hud{font-size:.54rem;letter-spacing:.04em;padding:0 8px;}
+  .hero-hud .legend{gap:6px;}
+  .hero-hud .legend span{gap:4px;}
+  .hero-hud .legend span+span::before{margin-right:2px;}
+}
+@media(max-width:340px){.hero-hud{font-size:.47rem;letter-spacing:0;padding:0 6px;}.hero-hud .legend{gap:4px;}.hero-hud .legend span{gap:3px;}}
 @media(max-width:560px){
-  .hero-hud .status{display:none;}
-  .hero-hud{justify-content:center;}
   .buttons{gap:8px;}
   .btn{padding:9px 15px;font-size:.86rem;}
 }
@@ -732,6 +745,9 @@ html.js .step:not(.on) .step-card{opacity:.28;transform:translateY(14px) scale(.
 @media(max-width:979px) and (max-height:720px){html.js .tour-steps .step-rec{display:none;}}
 @media(prefers-reduced-motion:reduce){.step-card{transition:none;}.kicker .dot::after,.hero-hud .status::before{animation:none;}}
 
+.tour-top b,.tour-top .phase{white-space:nowrap;}
+@media(max-width:360px){.tour-top{letter-spacing:.03em;gap:7px;padding:10px 10px;}}
+
 /* teaser: dark frame and a glowing play button for the dark cut */
 .vframe,.vframe video{background:#040712;}
 .vplay span{color:#03131a;background:linear-gradient(135deg,#5eead4,#2dd4bf 45%,#38bdf8);box-shadow:0 0 0 10px rgba(45,212,191,.16),0 14px 44px rgba(45,212,191,.45);}
@@ -771,7 +787,7 @@ html.js .step:not(.on) .step-card{opacity:.28;transform:translateY(14px) scale(.
   <!-- ======== HERO ======== -->
   <div class="progress" id="progress" aria-hidden="true"></div>
   <header class="hero" id="top">
-    <!-- the VideoGPS satellite maps the video in two passes, then an agent navigates the map -->
+    <!-- the VideoGPS satellite maps the video in two passes (Local Map, then World Map; then Relation Map), then an agent navigates the map -->
     <canvas class="hero-canvas" id="orbit-hero" aria-hidden="true"></canvas>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="wrap">
@@ -809,11 +825,11 @@ html.js .step:not(.on) .step-card{opacity:.28;transform:translateY(14px) scale(.
     </div>
     <div class="hero-hud" aria-hidden="true">
       <div class="legend">
-        <span style="--c:#4ade80"><i></i>Local Map</span>
-        <span style="--c:#60a5fa"><i></i>World Map</span>
-        <span style="--c:#fb7185"><i></i>Relation Map</span>
+        <span style="--c:#4ade80"><i>1</i>Local Map</span>
+        <span style="--c:#60a5fa"><i>2</i>World Map</span>
+        <span style="--c:#fb7185"><i>3</i>Relation Map</span>
       </div>
-      <div class="status" id="hero-status">Pass 1 &middot; bottom-up</div>
+      <div class="status" id="hero-status">Pass 1 &middot; bottom-up &uarr; &middot; 1 Local Map</div>
     </div>
   </header>
 
@@ -824,8 +840,8 @@ html.js .step:not(.on) .step-card{opacity:.28;transform:translateY(14px) scale(.
       <figure class="vcard reveal">
         <div class="vframe">
           <video id="teaser" controls playsinline preload="metadata" width="1920" height="1080" poster="static/videos/teaser_poster.jpg?v=9b53faf0" aria-label="VideoGPS teaser video (silent)">
-            <source src="static/videos/videogps-teaser.mp4?v=08596355" type="video/mp4">
-            Your browser cannot play this video. <a href="static/videos/videogps-teaser.mp4?v=08596355">Download the teaser</a>.
+            <source src="static/videos/videogps-teaser.mp4?v=fe2d300d" type="video/mp4">
+            Your browser cannot play this video. <a href="static/videos/videogps-teaser.mp4?v=fe2d300d">Download the teaser</a>.
           </video>
           <button class="vplay" id="teaser-play" type="button" aria-label="Play the teaser video"><span aria-hidden="true"><i class="fas fa-play"></i></span></button>
         </div>
@@ -916,27 +932,27 @@ html.js .step:not(.on) .step-card{opacity:.28;transform:translateY(14px) scale(.
           <p>Memory-based agents query a structured video memory. Each retry produces a query that stays highly similar to the previous one, so the search returns to the same region and <b>the evidence that is still missing stays out of reach</b>.</p>
         </div>
       </article>
-      <article class="step" data-phase="Pass 1 &middot; bottom-up &uarr;">
+      <article class="step" data-phase="Pass 1 &middot; bottom-up &uarr; &middot; 1 Local Map">
         <div class="step-card" style="--c:var(--local)">
           <div class="step-k"><i></i>Local Map<span>02</span></div>
           <h3>Every clip, described</h3>
           <p>The video is divided into non-overlapping fixed-length clips. Each clip gets a dense visual description&mdash;appearance, object identity and count, on-screen text, motion, spatial relations&mdash;stored with its time span and <b>the indices of its source frames</b>.</p>
-          <div class="step-meta"><span>&uarr; bottom-up</span><span>12:41 video</span><span>77 clips</span><span>10 s each</span></div>
+          <div class="step-meta"><span>&uarr; bottom-up</span><span>Video &rarr; Local Map</span><span>77 clips</span><span>10 s each</span></div>
         </div>
       </article>
-      <article class="step" data-phase="Pass 1 &middot; bottom-up &uarr;">
+      <article class="step" data-phase="Pass 1 &middot; bottom-up &uarr; &middot; 2 World Map">
         <div class="step-card" style="--c:var(--world)">
           <div class="step-k"><i></i>World Map<span>03</span></div>
           <h3>Clips become episodes</h3>
-          <p>Still bottom-up, adjacent clips are abstracted into coherent, event-level episodes in temporal order. From an episode the agent can move to the one before or after it, or <b>descend to the clips it covers</b>.</p>
-          <div class="step-meta"><span>&uarr; bottom-up</span><span>16 episodes</span><span>E1 &rarr; E16</span></div>
+          <p>Built next, still bottom-up: adjacent clips of the Local Map are abstracted into coherent, event-level episodes in temporal order. From an episode the agent can move to the one before or after it, or <b>descend to the clips it covers</b>.</p>
+          <div class="step-meta"><span>&uarr; bottom-up</span><span>Local Map &rarr; World Map</span><span>16 episodes</span></div>
         </div>
       </article>
-      <article class="step" data-phase="Pass 2 &middot; top-down &darr;">
+      <article class="step" data-phase="Pass 2 &middot; top-down &darr; &middot; 3 Relation Map">
         <div class="step-card" style="--c:var(--relation)">
           <div class="step-k"><i></i>Relation Map<span>04</span></div>
           <h3>Links across the whole video</h3>
-          <p>A top-down pass interprets each episode against the full video: its role, and its links to <b>semantically related episodes</b>, however far apart they are in time.</p>
+          <p>Built last: a top-down pass interprets each episode of the World Map against the full video: its role, and its links to <b>semantically related episodes</b>, however far apart they are in time.</p>
           <div class="step-meta"><span>&darr; top-down</span><span>World Map &rarr; Relation Map</span></div>
         </div>
       </article>
@@ -2353,7 +2369,7 @@ html.js .step:not(.on) .step-card{opacity:.28;transform:translateY(14px) scale(.
   else{nx.hidden=true;}
 })();
   </script>
-  <script src="static/js/orbit.js?v=76551289"></script>
+  <script src="static/js/orbit.js?v=0fb66d45"></script>
   <script>
 (function(){
   'use strict';
@@ -2366,7 +2382,7 @@ html.js .step:not(.on) .step-card{opacity:.28;transform:translateY(14px) scale(.
   /* cap the backing store so large screens stay smooth */
   function fit(c){var w=c.clientWidth,h=c.clientHeight,r=Math.max(1,Math.min(dpr,Math.sqrt(3.4e6/Math.max(1,w*h)))),W=Math.round(w*r),H=Math.round(h*r);if(c.width!==W||c.height!==H){c.width=W;c.height=H;}return {w:w,h:h,r:r};}
   var dirty=true;Orbit.load('',function(){dirty=true;});
-  var t0=performance.now();function now(){return reduce?17.5:(performance.now()-t0)/1000;}
+  var t0=performance.now();function now(){return reduce?23.5:(performance.now()-t0)/1000;}
 
   /* scroll progress */
   var bar=$('progress');
@@ -2375,7 +2391,8 @@ html.js .step:not(.on) .step-card{opacity:.28;transform:translateY(14px) scale(.
 
   /* hero: a looping pass over the map */
   var hc=$('orbit-hero'),hx=hc&&hc.getContext('2d'),hs=$('hero-status'),heroOn=true,lastPhase='';
-  function heroPhase(u){return u<10.2?'Pass 1 · bottom-up ↑ · Local + World Map':u<16.4?'Pass 2 · top-down ↓ · Relation Map':u<21.4?'Anchor Agent · start at E7':u<26.4?'Navigation Agent · temporal → E8':'Next video';}
+  /* the map is built in this order: Local, then World (both bottom-up), then Relation (top-down) */
+  var PHASE=['Pass 1 · bottom-up ↑ · 1 Local Map','Pass 1 · bottom-up ↑ · 2 World Map','Pass 2 · top-down ↓ · 3 Relation Map','Anchor Agent · start at E7','Navigation Agent · temporal → E8','Next video'];
   function navh(){var v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh'));return v>0?v:60;}
   var hwrap=hc&&hc.parentNode.querySelector('.wrap'),heroTop=0;
   function heroMeasure(){if(hwrap&&hc)heroTop=hwrap.getBoundingClientRect().bottom-hc.getBoundingClientRect().top;}
@@ -2383,10 +2400,10 @@ html.js .step:not(.on) .step-card{opacity:.28;transform:translateY(14px) scale(.
     if(!hx)return;var z=fit(hc),t=now()+1.2,st=Orbit.heroState(t),w=z.w,h=z.h;
     /* the whole timeline always fits both the width and the space under the buttons */
     var s=clamp(Math.min(w/1700,(w-24)/1500,(h-heroTop-58)/470),.2,1);
-    st.s=s;st.cx=w/2;st.gy=h-52-112*s;st.satW=128*clamp(.5/s,1,1.9);
+    st.s=s;st.cx=w/2;st.gy=h-52-112*s;st.satW=128*clamp(.5/s,1,1.9);st.lab=(w>=900&&s>=.45)?1:0;
     if(w>=1280&&h>=620){var iw=clamp(Math.min(w*.17,(h-navh()-60)*.5),200,280);st.inset={x:w-iw-30,y:navh()+30,w:iw,h:iw*1.08,a:1};}
     hx.setTransform(z.r,0,0,z.r,0,0);Orbit.draw(hx,w,h,st);
-    var ph=heroPhase(t%30);if(hs&&ph!==lastPhase){hs.textContent=ph;lastPhase=ph;}
+    var ph=PHASE[st.ph||0];if(hs&&ph!==lastPhase){hs.textContent=ph;lastPhase=ph;}
   }
 
   /* tour: the scene is a function of the scroll position */

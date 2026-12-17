@@ -1,8 +1,8 @@
 /* VideoGPS orbit scene. Deterministic Canvas 2D: every frame is a function of the state passed to draw().
    The world is drawn in a 1600x900 logical frame. The planet's surface is the video; above it, in the order of the
    paper's overview figure, sit the Local Map (clips), the Relation Map (linked episodes) and the World Map
-   (episodes in temporal order). Pass 1 builds upward (video -> Local -> World), pass 2 comes back down
-   (World -> Relation). drawStack() draws the same hierarchy as an abstract stack of map planes. */
+   (episodes in temporal order). The build order is Local, then World, then Relation: pass 1 builds upward
+   (video -> Local, then Local -> World), pass 2 comes back down (World -> Relation). drawStack() draws the same hierarchy as an abstract stack of map planes. */
 (function(root){
 'use strict';
 var TAU=Math.PI*2, CX=800, CY=2700, R=1950, TH=0.34;
@@ -48,6 +48,15 @@ function chip(ctx,x,y,text,col,alpha,align,size){
   var w=ctx.measureText(text).width+size*1.5,h=size*1.9,x0=align==='c'?x-w/2:align==='r'?x-w:x;
   rr(ctx,x0,y-h/2,w,h,h/2);ctx.fillStyle='rgba(5,9,20,.86)';ctx.fill();ctx.strokeStyle=rgba(col,.75);ctx.lineWidth=1.3;ctx.stroke();
   ctx.fillStyle=rgba(col,1);ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,x0+size*.75,y+1);ctx.restore();}
+/* a name tag for the layer that is being built: its step number, then its name */
+function tagChip(ctx,x,y,num,text,col,alpha,size,align,lo,hi){
+  if(alpha<=.01)return;ctx.save();ctx.globalAlpha*=alpha;ctx.font='700 '+size+'px '+MONO;
+  var tw=ctx.measureText(text).width,r=size*.72,h=size*1.9,w=tw+size*2.85,x0=align==='r'?x-w:align==='l'?x:x-w/2;
+  if(lo!=null&&hi-lo>w)x0=clamp(x0,lo,hi-w);
+  rr(ctx,x0,y-h/2,w,h,h/2);ctx.fillStyle='rgba(5,9,20,.92)';ctx.fill();ctx.strokeStyle=rgba(col,.9);ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle=rgba(col,1);ctx.beginPath();ctx.arc(x0+h/2,y,r,0,TAU);ctx.fill();
+  ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle='#050a17';ctx.fillText(num,x0+h/2,y+size*.06);
+  ctx.textAlign='left';ctx.fillStyle=rgba(col,1);ctx.fillText(text,x0+h/2+r+size*.45,y+size*.06);ctx.restore();}
 /* a row of chevrons travelling along the radial line at u, upward (dir>0) or downward (dir<0) */
 function chevrons(ctx,u,lo,hi,dir,t,col,alpha,n){
   if(alpha<=.01||hi-lo<8)return;n=n||Math.max(2,Math.round((hi-lo)/34));
@@ -108,11 +117,12 @@ function draw(ctx,vw,vh,st){
     ctx.beginPath();ctx.arc(CX,CY,R+hi,a0,a1);ctx.arc(CX,CY,R+lo,a1,a0,true);ctx.closePath();
     ctx.fillStyle='rgba('+Math.round(lerp(148,74,m))+','+Math.round(lerp(163,222,m))+','+Math.round(lerp(184,128,m))+','+lerp(.2,.66,m)+')';ctx.fill();
     if(scan<1&&scan>0){var d=Math.abs(um-scan);if(d<.035){ctx.fillStyle='rgba(255,255,255,'+(.75*(1-d/.035))+')';ctx.fill();}}
+    if(st.rescan!=null){var d2=Math.abs(um-st.rescan);if(d2<.03){ctx.fillStyle='rgba(219,234,254,'+(.9*(1-d2/.03)*fade)+')';ctx.fill();}}
     if(i===hot&&hotA>0){ctx.fillStyle=rgba('amber',hotA);ctx.fill();ctx.strokeStyle=rgba('amber',hotA);ctx.lineWidth=2;ctx.stroke();}}
 
   /* World Map: clips are abstracted upward into episode cards, joined in temporal order */
   var world=st.world||0, cur=st.cur==null?-1:st.cur, curA=st.curA||0, vis=st.vis==null?-1:st.vis, visA=st.visA||0, AK=[];
-  for(i=0;i<16;i++)AK.push(sm(seg(world,i/16*.72,i/16*.72+.28))*fade);
+  var ww=st.worldW||.28;for(i=0;i<16;i++){var w0=EPS[i][0]/DUR*(1-ww);AK.push(sm(seg(world,w0,w0+ww))*fade);}
   var wl=seg(world,.12,1)*fade;
   if(wl>0){ctx.strokeStyle=rgba('blue',.5*fade);ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,R+LV.W,-Math.PI/2+ang(epU(0)),-Math.PI/2+ang(lerp(epU(0),epU(15),wl)));ctx.stroke();}
   for(i=0;i<16;i++){var ak=AK[i];if(ak<=.005)continue;
@@ -180,18 +190,23 @@ function draw(ctx,vw,vh,st){
 
   /* satellite, beam and the direction of the current pass */
   var satA=st.satA==null?1:st.satA;
-  if(satA>0){var su=st.satU==null?.5:st.satU, bob=6*Math.sin(t*1.3), S=above(su,satH+bob), beam=(st.beam||0)*satA, bh=st.beamH==null?LV.F1:st.beamH, bw=st.beamW==null?.02:st.beamW, sw=st.satW||150;
+  if(satA>0){var su=st.satU==null?.5:st.satU, bob=6*Math.sin(t*1.3), S=above(su,satH+bob), beam=(st.beam||0)*satA, bh=st.beamH==null?LV.F1:st.beamH, bw=st.beamW==null?.02:st.beamW, sw=st.satW||150, bc=st.beamCol||'teal';
     if(beam>0){var b0=P(su-bw,bh),b1=P(su+bw,bh),top=above(su,satH+bob-sw*.3);
-      g=ctx.createLinearGradient(top.x,top.y,(b0.x+b1.x)/2,(b0.y+b1.y)/2);g.addColorStop(0,rgba('teal',.02));g.addColorStop(1,rgba('teal',.34*beam));
+      g=ctx.createLinearGradient(top.x,top.y,(b0.x+b1.x)/2,(b0.y+b1.y)/2);g.addColorStop(0,rgba(bc,.03));g.addColorStop(1,rgba(bc,.36*beam));
       ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(top.x,top.y);ctx.lineTo(b0.x,b0.y);ctx.lineTo(b1.x,b1.y);ctx.closePath();ctx.fill();
-      ctx.strokeStyle=rgba('teal',.9*beam);ctx.lineWidth=3;ctx.shadowColor=rgba('teal',1);ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(b0.x,b0.y);ctx.lineTo(b1.x,b1.y);ctx.stroke();ctx.shadowBlur=0;
-      for(i=0;i<3;i++){var pw2=((t*.55+i/3)%1);ctx.strokeStyle=rgba('teal',(1-pw2)*.6*beam);ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(S.x,S.y,sw*.4+pw2*sw*.47,Math.PI/2+S.a-.5,Math.PI/2+S.a+.5);ctx.stroke();}
+      ctx.strokeStyle=rgba(bc,.95*beam);ctx.lineWidth=3;ctx.shadowColor=rgba(bc,1);ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(b0.x,b0.y);ctx.lineTo(b1.x,b1.y);ctx.stroke();ctx.shadowBlur=0;
+      for(i=0;i<3;i++){var pw2=((t*.55+i/3)%1);ctx.strokeStyle=rgba(bc,(1-pw2)*.6*beam);ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(S.x,S.y,sw*.4+pw2*sw*.47,Math.PI/2+S.a-.5,Math.PI/2+S.a+.5);ctx.stroke();}
       var fl=st.flow||0;if(fl)chevrons(ctx,su,st.flowLo==null?LV.F1+4:st.flowLo,st.flowHi==null?LV.L1+30:st.flowHi,fl,t,fl>0?'204,251,241':'255,228,233',beam*Math.abs(fl));}
     ctx.save();ctx.translate(S.x,S.y);ctx.rotate(S.a+.05*Math.sin(t*.9));ctx.globalAlpha*=satA;
     g=ctx.createRadialGradient(0,0,sw*.07,0,0,sw*.8);g.addColorStop(0,'rgba(94,234,212,.28)');g.addColorStop(1,'rgba(94,234,212,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,sw*.8,0,TAU);ctx.fill();
     var si=IMG.sat;if(si&&si.ok){var sh=sw*si.height/si.width;ctx.drawImage(si,-sw/2,-sh/2,sw,sh);}
     else{ctx.fillStyle='#cbd5e1';rr(ctx,-22,-18,44,36,8);ctx.fill();ctx.fillStyle='#60a5fa';ctx.fillRect(-70,-12,40,24);ctx.fillRect(30,-12,40,24);}
-    ctx.restore();}
+    ctx.restore();
+    /* what this pass is building, named under the satellite (only where it can be read) */
+    var tg2=st.tag;if(tg2&&tg2.a>.01){var room=satH-sw*.3-5-(LV.W+HH/2+3),ts=Math.min(13*clamp(.9/eff,1,1.7),room/1.9),xl=fx+(8-ax)/eff,xh=fx+(vw-8-ax)/eff,tp;
+      if(ts*eff>=8.4){tp=above(su,satH-sw*.3-5-ts*.95);tagChip(ctx,tp.x,tp.y,tg2.n,tg2.text,tg2.col,tg2.a*satA*fade,ts,'c',xl,xh);}
+      /* no room under the satellite (short windows): the tag trails beside it instead */
+      else if(eff>=.3){ts=10.5/eff;tp=above(su,satH);var dr=tg2.dir<0?-1:1;tagChip(ctx,tp.x-dr*(sw*.5+10),tp.y,tg2.n,tg2.text,tg2.col,tg2.a*satA*fade,ts,dr>0?'r':'l',xl,xh);}}}
 
   /* agents: one pin marks the current position on the World Map */
   var anchor=st.anchor||0, nav=st.nav||0, e7=epU(6), e8=epU(7), HP=LV.W+HH/2+6;
@@ -326,7 +341,7 @@ function tourState(p,t){
   p=clamp(p,0,6.999);var i=Math.floor(p),f=p-i,LV=layers(1),st={t:t,lab:1,satH:LV.W+195},top=LV.W+HH/2+2;
   st.retr=i===0?seg(f,.05,.8):i===1?1:0;st.retrA=i===0?1:i===1?1-sm(seg(f,0,.18)):0;
   st.scan=i<1?0:i===1?sm(seg(f,.1,.82)):1;
-  st.world=i<2?0:i===2?sm(seg(f,.05,.78)):1;
+  st.worldW=.14;st.world=i<2?0:1;
   st.rel=i<3?0:i===3?seg(f,.05,.82):1;
   st.zoom=i<4?0:i===4?sm(seg(f,.02,.4)):1;
   st.anchor=i<4?0:i===4?seg(f,.36,.66):1;
@@ -335,9 +350,12 @@ function tourState(p,t){
   st.relDim=1-.45*st.zoom;st.lab=1-st.zoom;
   /* satellite */
   if(i===0){st.satU=0;st.beam=0;st.satA=0;}
-  else if(i===1){st.satA=seg(f,0,.1);st.satU=lerp(0,1,sm(seg(f,.1,.82)));st.beam=seg(f,.06,.14)*(1-seg(f,.84,.92));st.scan=clamp(st.satU,0,1);if(f>.82)st.scan=1;st.flow=1;st.flowHi=LV.L1+34;}
-  else if(i===2){st.satU=1;st.beam=0;}
-  else if(i===3){st.satU=lerp(1,0,seg(f,.05,.82));st.beam=seg(f,.04,.12)*(1-seg(f,.84,.92));st.beamH=top;st.beamW=.03;st.flow=-1;st.flowLo=top+8;st.flowHi=st.satH-64;}
+  else if(i===1){st.satA=seg(f,0,.1);st.satU=lerp(0,1,sm(seg(f,.1,.82)));st.beam=seg(f,.06,.14)*(1-seg(f,.84,.92));st.scan=clamp(st.satU,0,1);if(f>.82)st.scan=1;st.flow=1;st.flowHi=LV.L1+34;st.beamCol='green';st.tag={n:'1',text:'LOCAL MAP \u2191',col:'green',a:st.beam};}
+  else if(i===2){/* the satellite comes back and reads the Local Map from the start; episodes rise behind it */
+    var g2=(f-.17)/.6;st.satU=f<.17?lerp(1,0,sm(seg(f,.02,.15))):clamp(g2,0,1);st.world=clamp(g2*(1-st.worldW),0,1);
+    st.beam=seg(f,.15,.21)*(1-seg(f,.79,.87));st.beamCol='blue';st.beamH=LV.L1+2;st.beamW=.026;st.flow=1;st.flowLo=LV.L1+8;st.flowHi=LV.W-HH/2-8;
+    if(st.beam>0)st.rescan=st.satU;st.tag={n:'2',text:'WORLD MAP \u2191',col:'blue',a:st.beam};}
+  else if(i===3){st.satU=lerp(1,0,seg(f,.05,.82));st.beam=seg(f,.04,.12)*(1-seg(f,.84,.92));st.beamH=top;st.beamW=.03;st.flow=-1;st.flowLo=top+8;st.flowHi=st.satH-64;st.beamCol='rose';st.tag={n:'3',text:'RELATION MAP \u2193',col:'rose',a:st.beam,dir:-1};}
   else if(i===4){st.satU=lerp(0,.44,sm(seg(f,.0,.4)));st.beam=.5*seg(f,.3,.45);st.beamH=top;st.beamW=.012;}
   else if(i===5){st.satU=lerp(.44,.473,st.nav);st.beam=.5;st.beamH=top;st.beamW=.012;}
   else{st.satU=lerp(.473,.52,sm(seg(f,0,.2)));st.beam=.35*(1-sm(seg(f,.1,.3)));st.beamH=top;st.beamW=.012;st.satA=1-sm(seg(f,.1,.3));}
@@ -348,20 +366,28 @@ function tourState(p,t){
   return st;
 }
 
-/* ---- state for the looping hero ---- */
+/* ---- state for the looping hero: Local Map, then World Map (pass 1, bottom-up), then Relation Map (pass 2, top-down),
+        then the agents. st.ph names the phase for the status line ---- */
 function heroState(t){
-  var L=30,u=t%L,LV=layers(.8),st={t:t,lab:0,hk:.8,satH:LV.W+122,satW:128},top=LV.W+HH/2+2;
-  st.fade=1-sm(seg(u,26.5,28.6));
-  st.satU=u<10?lerp(-.04,1.04,seg(u,.4,10)):u<16.5?lerp(1.04,-.04,seg(u,10.4,16.2)):lerp(-.04,.44,sm(seg(u,16.6,19.4)));
-  st.scan=u<10?clamp(st.satU,0,1):1;if(u>=9.2)st.scan=1;
-  st.world=sm(seg(u,2.2,10.6));
-  st.rel=u<10.4?0:seg(u,10.6,16);
-  st.beam=u<10?seg(u,.4,1.2)*(1-seg(u,9.2,10)):u<16.4?seg(u,10.6,11.2)*(1-seg(u,15.6,16.3)):.45*seg(u,19,19.6)*st.fade;
-  if(u<10){st.flow=1;st.flowHi=LV.L1+30;}
-  if(u>=10){st.beamH=top;st.beamW=u<16.5?.03:.012;}
-  st.anchor=seg(u,19.2,20.4);st.nav=sm(seg(u,21.6,23.4));st.agentA=st.fade;
-  if(u>=19.2){st.satU=lerp(.44,.473,st.nav);if(st.nav<.9){st.cur=6;st.curA=seg(u,20.2,20.8)*(1-seg(st.nav,.55,.9))*st.fade;}else{st.cur=7;st.curA=seg(st.nav,.9,1)*st.fade;}st.vis=6;st.visA=seg(st.nav,.5,.9)*st.fade;}
-  st.satA=1-sm(seg(u,27.2,28.8));st.chipHide=1;
+  var L=34,u=t%L,LV=layers(.8),st={t:t,lab:0,hk:.8,satH:LV.W+122,satW:128,worldW:.14},top=LV.W+HH/2+2;
+  st.fade=1-sm(seg(u,30.5,32.6));
+  if(u<6.9){/* 1 · Local Map: left to right over the video */
+    st.ph=0;st.satU=lerp(-.04,1.04,seg(u,.4,6.6));st.scan=u>=6.4?1:clamp(st.satU,0,1);
+    st.beam=seg(u,.4,1.1)*(1-seg(u,6,6.6));st.beamCol='green';st.flow=1;st.flowHi=LV.L1+30;st.tag={n:'1',text:'LOCAL MAP \u2191',col:'green',a:st.beam};}
+  else if(u<14.5){/* 2 · World Map: back to the start, then over the Local Map; episodes rise behind the beam */
+    st.ph=1;st.scan=1;var g=(u-8)/5.7;st.satU=u<8?lerp(1.04,-.04,sm(seg(u,6.9,7.9))):lerp(-.04,1.04,clamp(g,0,1));
+    st.world=clamp(lerp(-.04,1.04,Math.max(g,0))*(1-st.worldW),0,1);
+    st.beam=seg(u,8,8.6)*(1-seg(u,13.3,13.9));st.beamCol='blue';st.beamH=LV.L1+2;st.beamW=.026;st.flow=1;st.flowLo=LV.L1+8;st.flowHi=LV.W-HH/2-8;
+    if(st.beam>0)st.rescan=st.satU;st.tag={n:'2',text:'WORLD MAP \u2191',col:'blue',a:st.beam};}
+  else{st.scan=1;st.world=1;
+    if(u<20.6){/* 3 · Relation Map: right to left, coming down from the World Map */
+      st.ph=2;st.satU=lerp(1.04,-.04,seg(u,14.7,20.4));st.rel=seg(u,14.9,20.2);
+      st.beam=seg(u,14.8,15.4)*(1-seg(u,19.8,20.4));st.beamCol='rose';st.beamH=top;st.beamW=.03;st.tag={n:'3',text:'RELATION MAP \u2193',col:'rose',a:st.beam,dir:-1};}
+    else{/* the agents */
+      st.rel=1;st.satU=lerp(-.04,.44,sm(seg(u,20.6,23.2)));st.beam=.45*seg(u,23,23.6)*st.fade;st.beamH=top;st.beamW=.012;
+      st.anchor=seg(u,23.2,24.4);st.nav=sm(seg(u,25.6,27.4));st.agentA=st.fade;st.ph=u<25.4?3:u<30.4?4:5;
+      if(u>=23.2){st.satU=lerp(.44,.473,st.nav);if(st.nav<.9){st.cur=6;st.curA=seg(u,24.2,24.8)*(1-seg(st.nav,.55,.9))*st.fade;}else{st.cur=7;st.curA=seg(st.nav,.9,1)*st.fade;}st.vis=6;st.visA=seg(st.nav,.5,.9)*st.fade;}}}
+  st.satA=1-sm(seg(u,31.2,32.8));st.chipHide=1;
   return st;
 }
 
